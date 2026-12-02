@@ -1,6 +1,6 @@
 package demo.rare
 
-/** Global state, changed by [SettingsClient]. */
+/** Global state, changed by [SettingsClient]. Look for: `@Singleton`, an `object` with state. */
 object Settings {
     var level = 0
 

@@ -41,6 +41,8 @@ So that a missing hint is not mistaken for a broken plugin:
   property shows its field's verdict.
 - **By design:** `Snapshot` is `@FinalFields` and `@Dependent`, because `toList()` returns an `ArrayList` that the
   getter hands out (Java's `List.copyOf` is unmodifiable); and `LazyName.name`, a `var`, is never `@Final`.
-- **Under investigation:** `Snapshot` and `Lookup` also show `@Immutable(hc=true,after="lines")` and
-  `after="entries"`, an eventual verdict on a class without a mark.
+- **Utility classes and singletons:** a stateless `object` only used to call its functions is a `@UtilityClass`
+  (`Checks`, `Ranges`, `ListTools`); one with state is a `@Singleton` (`Clock`, `Settings`). An `object` has an
+  instance, so it is never an `@ExtensionClass`. The facade `StringsKt` is one, `@ExtensionClass(of=String.class)`,
+  but it has no declaration in the source, so the plugin has nowhere to show it.
 - `@Commutable` (`Ranges`) is not shown, as in Java.

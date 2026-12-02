@@ -6,7 +6,7 @@ context defaults") leaves it out, while the gutter and "Show all" keep it. Decla
 not listed. Types are named as the JVM sees them: a companion object's functions under `Companion`, top-level
 functions under the file's facade class (`StringsKt`), and parameter types as Java types.
 
-Produced on 2026-10-27 by running the daemon's analysis (maddi 0.9.6 development build) over `src/main/kotlin`.
+Produced on 2026-12-02 by running the daemon's analysis (maddi 0.9.8 development build) over `src/main/kotlin`.
 After an analyzer change, the differences from this file are the point of the exercise.
 
 ## `demo.eventual.Config`
@@ -14,8 +14,8 @@ After an analyzer change, the differences from this file are the point of the ex
 | Declaration | Hints |
 |---|---|
 | (type) | `@Container`, `@Independent`, `@Immutable(hc=true,after="host,port")`, `@FinalFields` |
-| property host | `@Independent`, `@Modified` |
-| property port | `@Independent`, `@Modified` |
+| property host | `@Owned`, `@Independent`, `@Modified` |
+| property port | `@Owned`, `@Independent`, `@Modified` |
 | host() | `@NotModified`, `@Only(after="host")` |
 | init(String,int) | `@Mark("host,port")`, `@Modified` *(hidden by default)* |
 | port() | `@NotModified`, `@Only(after="port")` |
@@ -25,7 +25,7 @@ After an analyzer change, the differences from this file are the point of the ex
 | Declaration | Hints |
 |---|---|
 | (type) | `@Container`, `@Independent`, `@Immutable(hc=true,after="text")`, `@FinalFields` |
-| property text | `@Independent`, `@Modified` |
+| property text | `@Owned`, `@Independent`, `@Modified` |
 | commit(String) | `@Mark("text")`, `@Modified` *(hidden by default)* |
 | edit(String) | `@Only(before="text")`, `@Modified` *(hidden by default)* |
 | isCommitted() | `@NotModified`, `@TestMark("text")` |
@@ -37,7 +37,7 @@ After an analyzer change, the differences from this file are the point of the ex
 |---|---|
 | (type) | `@Immutable` |
 | fill(List) | `@NotModified` *(hidden by default)* |
-| param target of fill(List) | `@Independent` *(hidden by default)*, `@Modified` |
+| param target of fill(List) | `@Borrowed`, `@Independent` *(hidden by default)*, `@Modified` |
 
 ## `demo.guard.WrongImmutable`
 
@@ -69,6 +69,7 @@ After an analyzer change, the differences from this file are the point of the ex
 | Declaration | Hints |
 |---|---|
 | (type) | `@Container`, `@Independent`, `@Mutable` *(hidden by default)* |
+| property name | `@Final` |
 | name() | `@Modified` *(hidden by default)* |
 
 ## `demo.immutable.Pair`
@@ -78,7 +79,7 @@ After an analyzer change, the differences from this file are the point of the ex
 | (type) | `@ImmutableContainer(hc=true)` |
 | property first | `@Independent(hc=true)` *(hidden by default)*, `@NotModified` *(hidden by default)* |
 | property second | `@Independent(hc=true)` *(hidden by default)*, `@NotModified` *(hidden by default)* |
-| swap() | `@Independent(hc=true)` *(hidden by default)*, `@NotModified` *(hidden by default)* |
+| swap() | `@Fresh`, `@Independent(hc=true)` *(hidden by default)*, `@NotModified` *(hidden by default)* |
 | param first of constructor(Object,Object) | `@Independent(hc=true)` *(hidden by default)*, `@NotModified` *(hidden by default)* |
 | param second of constructor(Object,Object) | `@Independent(hc=true)` *(hidden by default)*, `@NotModified` *(hidden by default)* |
 
@@ -88,7 +89,7 @@ After an analyzer change, the differences from this file are the point of the ex
 |---|---|
 | (type) | `@ImmutableContainer` |
 | manhattan() | `@NotModified` *(hidden by default)* |
-| translate(int,int) | `@Independent` *(hidden by default)*, `@NotModified` *(hidden by default)* |
+| translate(int,int) | `@Fresh`, `@Independent` *(hidden by default)*, `@NotModified` *(hidden by default)* |
 
 ## `demo.immutable.Shape`
 
@@ -101,10 +102,10 @@ After an analyzer change, the differences from this file are the point of the ex
 
 | Declaration | Hints |
 |---|---|
-| (type) | `@Container`, `@Immutable(hc=true,after="lines")`, `@FinalFields`, `@Dependent` *(hidden by default)* |
+| (type) | `@Container`, `@FinalFields`, `@Dependent` *(hidden by default)* |
 | property lines | `@NotModified` *(hidden by default)*, `@Dependent` *(hidden by default)* |
 | count() | `@NotModified` |
-| param lines of constructor(List) | `@Independent`, `@NotModified` *(hidden by default)* |
+| param lines of constructor(List) | `@Borrowed`, `@Independent`, `@NotModified` *(hidden by default)* |
 
 ## `demo.immutable.Tags`
 
@@ -114,6 +115,7 @@ After an analyzer change, the differences from this file are the point of the ex
 | property tags | `@Independent`, `@Modified` |
 | count() | `@NotModified` |
 | tag(String) | `@Modified` *(hidden by default)* |
+| param tag of tag(String) | `@Borrowed` *(hidden by default)* |
 
 ## `demo.independence.Box`
 
@@ -130,7 +132,7 @@ After an analyzer change, the differences from this file are the point of the ex
 | (type) | `@Container`, `@FinalFields`, `@Dependent` *(hidden by default)* |
 | property items | `@Modified`, `@Dependent` *(hidden by default)* |
 | add(String) | `@Modified` *(hidden by default)* |
-| copy() | `@Independent`, `@NotModified` |
+| copy() | `@Fresh`, `@Independent`, `@NotModified` |
 | exposed() | `@NotModified`, `@GetSet("items")`, `@Dependent` *(hidden by default)* |
 | view() | `@UnmodifiableView`, `@NotModified`, `@Dependent` *(hidden by default)* |
 
@@ -147,11 +149,12 @@ After an analyzer change, the differences from this file are the point of the ex
 
 | Declaration | Hints |
 |---|---|
-| (type) | `@ImmutableContainer` |
+| (type) | `@Container`, `@UtilityClass` |
 | orDefault(String,String) | `@NotModified` *(hidden by default)* |
 | requireNonNull(Object,String) | `@Identity`, `@Independent` *(hidden by default)*, `@NotModified` *(hidden by default)* |
 | requirePositive(int) | `@Identity`, `@NotModified` *(hidden by default)* |
 | param t of requireNonNull(Object,String) | `@Independent` *(hidden by default)*, `@NotModified` *(hidden by default)* |
+| param what of requireNonNull(Object,String) | `@Borrowed` *(hidden by default)* |
 
 ## `demo.method.Person`
 
@@ -163,7 +166,7 @@ After an analyzer change, the differences from this file are the point of the ex
 
 | Declaration | Hints |
 |---|---|
-| (type) | `@ImmutableContainer` |
+| (type) | `@Container`, `@UtilityClass` |
 | span(int,int) | `@NotModified` *(hidden by default)* |
 
 ## `demo.method.Sentence`
@@ -171,10 +174,11 @@ After an analyzer change, the differences from this file are the point of the ex
 | Declaration | Hints |
 |---|---|
 | (type) | `@Container`, `@Independent`, `@FinalFields` |
-| property sb | `@Independent`, `@Modified` |
+| property sb | `@Owned`, `@Independent`, `@Modified` |
 | build() | `@NotModified` |
 | period() | `@Fluent`, `@Independent` *(hidden by default)*, `@Modified` *(hidden by default)* |
 | word(String) | `@Fluent`, `@Independent` *(hidden by default)*, `@Modified` *(hidden by default)* |
+| param w of word(String) | `@Borrowed` *(hidden by default)* |
 
 ## `demo.modification.Bag`
 
@@ -185,6 +189,7 @@ After an analyzer change, the differences from this file are the point of the ex
 | add(String) | `@Modified` *(hidden by default)* |
 | contains(String) | `@NotModified` |
 | size() | `@NotModified` |
+| param item of contains(String) | `@Borrowed` *(hidden by default)* |
 
 ## `demo.modification.Counter`
 
@@ -204,11 +209,11 @@ After an analyzer change, the differences from this file are the point of the ex
 | Companion.addTo(List,Item) | `@NotModified` *(hidden by default)* |
 | Companion.touchAll(List) | `@NotModified` *(hidden by default)* |
 | addOwn(Item) | `@Modified` *(hidden by default)* |
-| touchOwn() | `@Modified(hc=true)` |
+| touchOwn() | `@Modified` *(hidden by default)* |
 | param item of Companion.addTo(List,Item) | `@Independent` *(hidden by default)*, `@NotModified` *(hidden by default)* |
 | param item of addOwn(Item) | `@NotModified` *(hidden by default)*, `@Dependent` *(hidden by default)* |
-| param list of Companion.addTo(List,Item) | `@Independent` *(hidden by default)*, `@Modified` |
-| param list of Companion.touchAll(List) | `@Independent` *(hidden by default)*, `@Modified(hc=true)` |
+| param list of Companion.addTo(List,Item) | `@Borrowed`, `@Independent` *(hidden by default)*, `@Modified` |
+| param list of Companion.touchAll(List) | `@Borrowed`, `@Independent` *(hidden by default)*, `@Modified(hc=true)` |
 
 ## `demo.modification.Item`
 
@@ -221,35 +226,39 @@ After an analyzer change, the differences from this file are the point of the ex
 
 | Declaration | Hints |
 |---|---|
-| (type) | `@Immutable` |
+| (type) | `@UtilityClass` |
 | addTwice(List,String) | `@NotModified` *(hidden by default)* |
 | first(List) | `@NotModified` *(hidden by default)* |
 | sortInPlace(List) | `@NotModified` *(hidden by default)* |
-| param list of addTwice(List,String) | `@Independent` *(hidden by default)*, `@Modified` |
-| param list of first(List) | `@Independent` *(hidden by default)*, `@NotModified` *(hidden by default)* |
-| param list of sortInPlace(List) | `@Independent` *(hidden by default)*, `@Modified` |
+| param list of addTwice(List,String) | `@Borrowed`, `@Independent` *(hidden by default)*, `@Modified` |
+| param list of first(List) | `@Borrowed`, `@Independent` *(hidden by default)*, `@NotModified` *(hidden by default)* |
+| param list of sortInPlace(List) | `@Borrowed`, `@Independent` *(hidden by default)*, `@Modified` |
 
 ## `demo.modification.Registry`
 
 | Declaration | Hints |
 |---|---|
-| (type) | `@Container`, `@FinalFields`, `@Dependent` *(hidden by default)* |
-| property ids | `@Modified`, `@Dependent` *(hidden by default)* |
+| (type) | `@Container`, `@Independent`, `@FinalFields` |
+| property ids | `@Owned`, `@Independent`, `@Modified` |
 | clear() | `@Modified` *(hidden by default)* |
 | lookup(String) | `@Independent`, `@NotModified` |
 | register(String,int) | `@Modified` *(hidden by default)* |
+| param name of lookup(String) | `@Borrowed` *(hidden by default)* |
 
 ## `demo.nullability.Lookup`
 
 | Declaration | Hints |
 |---|---|
-| (type) | `@Container`, `@Immutable(hc=true,after="entries")`, `@FinalFields`, `@Dependent` *(hidden by default)* |
-| property entries | `@NotModified` *(hidden by default)*, `@Dependent` *(hidden by default)* |
-| describe(String) | `@NotModified` |
-| find(String) | `@NotModified` |
-| findOrEmpty(String) | `@NotModified` |
-| name(String) | `@NotModified` |
-| param entries of constructor(Map) | `@Independent`, `@NotModified` *(hidden by default)* |
+| (type) | `@ImmutableContainer(hc=true)`, `@Independent` |
+| property entries | `@Independent` *(hidden by default)*, `@NotModified` *(hidden by default)* |
+| describe(String) | `@NotModified` *(hidden by default)* |
+| find(String) | `@NotModified` *(hidden by default)* |
+| findOrEmpty(String) | `@NotModified` *(hidden by default)* |
+| name(String) | `@NotModified` *(hidden by default)* |
+| param entries of constructor(Map) | `@Borrowed`, `@Independent` *(hidden by default)*, `@NotModified` *(hidden by default)* |
+| param key of find(String) | `@Borrowed` *(hidden by default)* |
+| param key of findOrEmpty(String) | `@Borrowed` *(hidden by default)* |
+| param s of name(String) | `@Borrowed` *(hidden by default)* |
 
 ## `demo.rare.Audit`
 
@@ -265,7 +274,7 @@ After an analyzer change, the differences from this file are the point of the ex
 
 | Declaration | Hints |
 |---|---|
-| (type) | `@Container`, `@Independent`, `@Mutable` *(hidden by default)* |
+| (type) | `@Container`, `@Independent`, `@Singleton`, `@Mutable` *(hidden by default)* |
 | tick() | `@Modified` *(hidden by default)* |
 
 ## `demo.rare.Report`
@@ -273,15 +282,16 @@ After an analyzer change, the differences from this file are the point of the ex
 | Declaration | Hints |
 |---|---|
 | (type) | `@Container`, `@Independent`, `@FinalFields` |
-| property sb | `@Independent`, `@Modified` |
+| property sb | `@Owned`, `@Independent`, `@Modified` |
 | build() | `@NotModified` |
 | line(String) | `@Fluent`, `@Independent` *(hidden by default)*, `@Modified` *(hidden by default)* |
+| param s of line(String) | `@Borrowed` *(hidden by default)* |
 
 ## `demo.rare.Settings`
 
 | Declaration | Hints |
 |---|---|
-| (type) | `@Container`, `@Independent`, `@Mutable` *(hidden by default)* |
+| (type) | `@Container`, `@Independent`, `@Singleton`, `@Mutable` *(hidden by default)* |
 | raise() | `@Modified` *(hidden by default)* |
 
 ## `demo.rare.SettingsClient`
@@ -300,8 +310,11 @@ After an analyzer change, the differences from this file are the point of the ex
 | isPalindrome(String) | `@NotModified` *(hidden by default)* |
 | reversed2(String) | `@NotModified` *(hidden by default)* |
 | twice(String) | `@NotModified` *(hidden by default)* |
+| param $receiver of isPalindrome(String) | `@Borrowed` *(hidden by default)* |
+| param $receiver of reversed2(String) | `@Borrowed` *(hidden by default)* |
+| param $receiver of twice(String) | `@Borrowed` *(hidden by default)* |
 
 ## Guard findings
 
 - `guard/WrongContainer.kt:11`: parameter 'target' of demo.guard.WrongContainer.fill(java.util.List) is modified, violating the @Container contract on demo.guard.WrongContainer
-- `guard/WrongImmutable.kt:11`: field 'items' of demo.guard.WrongImmutable is modified, violating rule 1 (all fields @NotModified) of the @Immutable contract on demo.guard.WrongImmutable
+- `guard/WrongImmutable.kt:14`: Method 'add' modifies field 'items' ('items.add(...)'), violating rule 1 (all fields @NotModified) of the @Immutable contract on demo.guard.WrongImmutable
